@@ -127,9 +127,21 @@ public class BiomeCommand {
                         .then(Commands.argument("value", StringArgumentType.word())
                             .executes(context -> {
                                 String name = StringArgumentType.getString(context, "name");
-                                String keys = StringArgumentType.getString(context, "keys");
-                                String value = StringArgumentType.getString(context, "value");
-                                context.getSource().sendSuccess(() -> Component.literal(name + "/" + keys + "/" + value), false);
+                                MinecraftServer server = context.getSource().getServer();
+                                Path pack = packPath(server);
+                                Path biomeDir = biomePath(pack);
+                                Path file = biomeDir.resolve(name + ".json");
+                                if (!Files.exists(file)) {
+                                    context.getSource().sendSuccess(() -> Component.literal("<Nothing>"), false);
+                                    return 0;
+                                }
+                                try {
+                                    String readJson = Files.readString(file);
+                                    context.getSource().sendSuccess(() -> Component.literal(name + " Data : " + readJson), false);
+                                } catch (IOException e) {
+                                    context.getSource().sendFailure(Component.literal("ERROR WHILE READING"));
+                                    return 0;
+                                }
                                 return 1;
                             })
                         )
