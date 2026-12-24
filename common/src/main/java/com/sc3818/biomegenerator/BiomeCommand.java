@@ -1,6 +1,7 @@
 package com.sc3818.biomegenerator;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.commands.CommandSourceStack;
@@ -117,6 +118,21 @@ public class BiomeCommand {
                          context.getSource().sendSuccess(() -> Component.literal("Removed: " + name), false);
                          return 1;
                         }
+                    )
+                )
+            )
+            .then(Commands.literal("set")
+                .then(Commands.argument("name", StringArgumentType.word())
+                    .then(Commands.argument("keys", StringArgumentType.word())
+                        .then(Commands.argument("value", StringArgumentType.word())
+                            .executes(context -> {
+                                String name = StringArgumentType.getString(context, "name");
+                                String keys = StringArgumentType.getString(context, "keys");
+                                String value = StringArgumentType.getString(context, "value");
+                                context.getSource().sendSuccess(() -> Component.literal(name + "/" + keys + "/" + value), false);
+                                return 1;
+                            })
+                        )
                     )
                 )
             )
