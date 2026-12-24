@@ -1,0 +1,6 @@
+{
+    "package": "com.sc3818.biomegenerator.mixin",
+"client": [
+    "MixinMinecraft"
+    ]
+}
