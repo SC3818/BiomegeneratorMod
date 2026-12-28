@@ -12,7 +12,7 @@
         "sources": "https://github.com/FabricMC/fabric-example-mod"
     },
     "license": "${license}",
-    "icon": "assets/biomegenerator/${mod_id}.png",
+    "icon": "assets/biomegenerator/biomegenerator.png",
     "environment": "*",
     "entrypoints": {
         "main": [
@@ -20,8 +20,8 @@
         ]
     },
     "mixins": [
-        "${mod_id}.mixins.json",
-        "${mod_id}.fabric.mixins.json"
+        "biomegenerator.mixins.json",
+        "biomegenerator.fabric.mixins.json"
     ],
     "depends": {
         "fabricloader": ">=0.14",

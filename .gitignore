@@ -21,3 +21,15 @@ build
 # other
 eclipse
 run
+# logs / crash
+logs/
+*.log
+crash-reports/
+hs_err_pid*
+replay_pid*
+runs/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
