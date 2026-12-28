@@ -14,6 +14,8 @@ import net.minecraft.world.level.storage.LevelResource;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 public class BiomeCommand {
 
@@ -23,6 +25,22 @@ public class BiomeCommand {
 
     public static Path biomePath(Path packDir) {
         return packDir.resolve("data/biomegenerator/worldgen/biome");
+    }
+
+    public static List<String> biomeName(MinecraftServer server) {
+        List<String> biomeNames = new ArrayList<>();
+        Path pack = packPath(server);
+        Path biomeDir = biomePath(pack);
+
+        try (var files = Files.list(biomeDir)) {
+            for (Path file : files.toList()) {
+                biomeNames.add(file.getFileName().toString().replace(".json", ""));
+            }
+        } catch (IOException e) {
+
+        }
+
+        return biomeNames;
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -90,13 +108,12 @@ public class BiomeCommand {
                                 context.getSource().sendFailure(Component.literal("<Something went wrong>"));
                                 return 0;
                             }
-
-                            context.getSource().sendSuccess(() -> Component.literal("list"), false);
                             return 1;
                         })
                 )
                 .then(Commands.literal("remove")
                         .then(Commands.argument("name", StringArgumentType.word())
+                                .suggests(((context, builder) -> SharedSuggestionProvider.suggest(biomeName(context.getSource().getServer()), builder)))
                                 .executes(context -> {
                                             String name = StringArgumentType.getString(context, "name");
                                             MinecraftServer server = context.getSource().getServer();
@@ -121,20 +138,21 @@ public class BiomeCommand {
                 )
                 .then(Commands.literal("set")
                         .then(Commands.argument("name", StringArgumentType.word())
+                                .suggests(((context, builder) -> SharedSuggestionProvider.suggest(biomeName(context.getSource().getServer()), builder)))
                                 .then(Commands.argument("keys", StringArgumentType.word())
-                                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(new String[]{"temperature", "downfall", "water_color"}, builder))
+                                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(new String[]{"temperature", "downfall", "water_color", "sky_color", "water_fog_color", "fog_color", "grass_color", "foliage_color"}, builder))
                                         .then(Commands.argument("value", StringArgumentType.word())
                                                 .executes(context -> {
                                                             String name = StringArgumentType.getString(context, "name");
                                                             String keys = StringArgumentType.getString(context, "keys");
-                                                            if (!keys.equals("temperature") && !keys.equals("downfall") && !keys.equals("water_color")) {
+                                                            if (!keys.equals("temperature") && !keys.equals("downfall") && !keys.equals("water_color") && !keys.equals("sky_color") && !keys.equals("water_fog_color") && !keys.equals("fog_color") && !keys.equals("grass_color") && !keys.equals("foliage_color")) {
                                                                 context.getSource().sendFailure(Component.literal("<Error Syntax Dialogue>"));
                                                                 return 0;
                                                             }
                                                             String valueString = StringArgumentType.getString(context, "value");
                                                             Number value;
                                                             try {
-                                                                if (keys.equals("water_color")) {
+                                                                if (keys.endsWith("_color")) {
                                                                     value = Integer.parseInt(valueString, 16);
                                                                 } else {
                                                                     value = Float.parseFloat(valueString);
@@ -155,7 +173,7 @@ public class BiomeCommand {
                                                                 String readJson = Files.readString(file);
                                                                 JsonObject jsonObject = GsonHelper.parse(readJson);
                                                                 JsonObject effectsJson = jsonObject.getAsJsonObject("effects");
-                                                                if (keys.equals("water_color")) {
+                                                                if (keys.endsWith("_color")) {
                                                                     effectsJson.addProperty(keys, value);
                                                                 } else {
                                                                     jsonObject.addProperty(keys, value);
