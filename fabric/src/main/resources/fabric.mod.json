@@ -8,8 +8,8 @@
         "${mod_author}"
     ],
     "contact": {
-        "homepage": "https://fabricmc.net/",
-        "sources": "https://github.com/FabricMC/fabric-example-mod"
+        "homepage": "",
+        "sources": "https://github.com/SC3818/BiomegeneratorMod/"
     },
     "license": "${license}",
     "icon": "assets/biomegenerator/biomegenerator.png",
